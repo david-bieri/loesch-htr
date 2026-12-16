@@ -1,8 +1,9 @@
 #!/bin/bash
 # Fine-tune TrOCR-Kurrent on the pilot lines (step 6b).
 #   1. upload lines.zip (from make_lines.py) to /scratch/$USER/htr/ and unzip it there
-#   2. sbatch --account=<your_slurm_account> ~/loesch-htr/arc/train.sbatch
+#   2. sbatch ~/loesch-htr/arc/train.sbatch
 #SBATCH --job-name=htr-train
+#SBATCH --account=loesch_htr
 #SBATCH --partition=l40s_normal_q
 #SBATCH --nodes=1 --ntasks=1 --cpus-per-task=8
 #SBATCH --gres=gpu:1

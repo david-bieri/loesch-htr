@@ -1,7 +1,7 @@
 #!/bin/bash
 # One-time setup of the Python environment on ARC Falcon (run inside an interactive GPU job,
 # because ARC asks for environments to be built on the node type they run on):
-#   salloc --account=<your_slurm_account> --partition=l40s_normal_q --gres=gpu:1 --cpus-per-task=4 --time=1:00:00
+#   salloc --account=loesch_htr --partition=l40s_normal_q --gres=gpu:1 --cpus-per-task=4 --time=1:00:00
 #   srun --pty bash
 #   bash ~/loesch-htr/arc/setup_env.sh
 set -euo pipefail

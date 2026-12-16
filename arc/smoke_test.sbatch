@@ -1,7 +1,8 @@
 #!/bin/bash
 # Proves the account, partition, environment and cached base model work. About 2 minutes.
-#   sbatch --account=<your_slurm_account> ~/loesch-htr/arc/smoke_test.sbatch
+#   sbatch ~/loesch-htr/arc/smoke_test.sbatch
 #SBATCH --job-name=htr-smoke
+#SBATCH --account=loesch_htr
 #SBATCH --partition=l40s_normal_q
 #SBATCH --nodes=1 --ntasks=1 --cpus-per-task=4
 #SBATCH --gres=gpu:1
