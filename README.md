@@ -11,23 +11,29 @@ Design doc: https://claude.ai/artifact/RpewwjZqFQZFC2aS1KLkXk (sections 4 and 6)
 | `data/split.csv` | Every photo of a handwritten Lösch letter matched to the edition: split = test / pilot / reserve, by letter |
 | `data/split_unmatched.txt` | Photo names that matched no handwritten edition letter (mostly typescripts or letters not in the edition) |
 | `data/titan2_manifest.csv` | The 89 test + pilot pages, input for the Titan II run (step 3) |
-| `scripts/` | `tex2text.py` (step 2), `select_pages.py` (step 1) |
+| `scripts/` | `tex2text.py` (step 2), `select_pages.py` (step 1), `run_titan.py` (step 3), `make_lines.py` and `train_trocr.py` (step 6b) |
 
 Counts (16 Dec 2026): 76 letters / 199 page images of Lösch's own hand have an edited text.
 Test 22 pages (9 letters: Harvard 9, Jena 6, HDH 7 incl. drafts), pilot 67 pages, reserve 110.
 
 ## Step 3 — Titan II run (David's PC, PowerShell)
 
+`scripts/run_titan.py` (copy in `Heidenheim_StA-HDH\_derived\htr_gt\`) wraps the project's `htr_transkribus.py`
+and builds in the Transkribus API lessons of 21 Dec 2026: it saves each process id before downloading, retries the
+PAGE download when the server answers HTTP 500 (never resubmits, so no extra credits), resubmits a FAILED job once
+without the layout flags, and is resumable.
+
 ```powershell
-cd C:\Users\bieri\OneDrive\Archives\10_Persons\Lösch\Heidenheim_StA-HDH\_catalogue\scripts
-# TK_CLIENT_ID / TK_CLIENT_SECRET (or TK_USER / TK_PASS) must already be set in this session
-python htr_transkribus.py --manifest ..\..\_derived\htr_gt\titan2_manifest.csv `
-  --image-root C:\Users\bieri\OneDrive\Archives\10_Persons `
-  --out ..\..\_derived\htr_gt\titan2 --model 579509 `
-  --regions one --merge-dist 500 --language-model --prep
+cd C:\Users\bieri\OneDrive\Archives\10_Persons\Lösch\Heidenheim_StA-HDH\_derived\htr_gt
+# TK_CLIENT_ID / TK_CLIENT_SECRET (or TK_USER / TK_PASS) set in this session
+python run_titan.py --limit 1     # one page first: check that the printed text looks like Lösch's letter
+python run_titan.py               # the remaining 88 pages; rerun the same line after any interruption
+python run_titan.py --fetch-only  # only if it reports pages "still no PAGE XML" (no credits)
 ```
-89 pages at the API rate of 0.5 credits = about 45 credits. Resumable: rerun the same command after an interruption.
-PAGE XML coordinates are in the uploaded (prepped, rescaled) image space; align.py rescales via the PAGE imageWidth/imageHeight.
+Settings: Text Titan II (579509), built-in language model, `--prep` (red channel, flatten, 2x; right for
+monochrome letters, never for the coloured Hartmann cards), layout `numTextRegions -1`, `maxDistForMerging 500`.
+89 pages at the API rate of 0.5 credits = about 45 credits, plus 0.5 per fallback page.
+PAGE XML coordinates are in the uploaded (prepped, rescaled) image space; make_lines.py rescales via imageWidth/imageHeight.
 
 ## Rebuild steps 1–2
 
