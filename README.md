@@ -42,3 +42,13 @@ python scripts/tex2text.py <path to loesch-metropolis> edition
 python scripts/select_pages.py edition/letters.csv <loesch_hand_images.tsv> data/split.csv
 ```
 `loesch_hand_images.tsv` is the photo inventory (path relative to `Archives\10_Persons`, tab, WxH); it lives in `Heidenheim_StA-HDH\_derived\htr_gt\`.
+
+## Baselines and scoring rules
+
+- **Text Titan II (579509)** — scored on all 22 test pages.
+- **AL_kurrent (39911)**, David's private PyLaia model of Feb 2022, trained on 55 pages of Lösch's letters to
+  Eucken and Spiethoff. Its reported 0.20% CER is invalid (validation pages were also training pages). Scored only on
+  the 16 Harvard and Heidenheim test pages in `data/test_unseen_by_al_kurrent.csv`, because the 6 Jena test pages
+  (letters to Eucken) may be in its training set. All models are also reported on that 16-page subset.
+- **Hyphens:** ground truth keeps line-end hyphens as written; scoring removes line-end hyphens from reference and
+  prediction alike, because AL_kurrent was trained without them.
